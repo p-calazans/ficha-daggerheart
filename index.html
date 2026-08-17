@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Ficha Daggerheart</title>
+<style>
+  :root{
+    --void:#0a0f0c;
+    --void-2:#0d1310;
+    --panel:#141c17;
+    --panel-2:#182019;
+    --panel-3:#1c2620;
+    --line:#2a352c;
+    --line-soft:#20291f;
+    --moss:#6f8a63;
+    --moss-dim:#455340;
+    --glow:#a3e878;
+    --glow-strong:#c3ffa0;
+    --glow-soft:rgba(163,232,120,.32);
+    --glow-soft-2:rgba(163,232,120,.14);
+    --parchment:#ddd3b4;
+    --parchment-dim:#9d9478;
+    --parchment-faint:#6c6754;
+    --rust:#a8583c;
+    --rust-dim:#6b3a29;
+    --brass:#c6a04f;
+    --brass-dim:#7a6230;
+    --danger:#c0503a;
+    --font-display:Georgia,'Iowan Old Style','Palatino Linotype','Book Antiqua',serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:'Courier New',Courier,monospace;
+    --radius:3px;
+    --shadow-glow:0 0 12px var(--glow-soft), 0 0 2px var(--glow-soft);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 8%, rgba(90,120,70,.10), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 90% 85%, rgba(70,90,110,.08), transparent 60%),
+      radial-gradient(ellipse 90% 60% at 50% 0%, var(--void-2), var(--void) 70%);
+    background-attachment:fixed;
+    color:var(--parchment);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{background:var(--glow-soft);color:#fff;}
+
+  input,textarea,select{
+    font-family:inherit;
+    color:var(--parchment);
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:7px 9px;
+    font-size:14px;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    width:100%;
+  }
+  input::placeholder,textarea::placeholder{color:var(--parchment-faint);}
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--moss);
+    box-shadow:0 0 0 3px var(--glow-soft-2);
+  }
+  input[type="number"]{font-family:var(--font-mono);}
+  button{
+    font-family:inherit;
+    cursor:pointer;
+  }
+  button:focus-visible, .pip:focus-visible, .tab-btn:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--glow);
+    outline-offset:2px;
+  }
+  label{
+    display:block;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--parchment-dim);
+    margin-bottom:4px;
+    font-weight:600;
+  }
+  .field{margin-bottom:12px;}
+  .row{display:flex;gap:10px;}
+  .row > .field{flex:1;min-width:0;}
+
+  h1,h2,h3{
+    font-family:var(--font-display);
+    font-weight:600;
+    margin:0;
+    color:var(--parchment);
+  }
+
+  /* ---------- layout shell ---------- */
+  #app{max-width:640px;margin:0 auto;padding-bottom:64px;position:relative;}
+
+  .ambient-glow{
+    position:fixed;
+    pointer-events:none;
+    z-index:0;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:.35;
+  }
+  .ambient-glow.a{top:-80px;left:-80px;width:260px;height:260px;background:radial-gradient(circle,var(--glow-soft),transparent 70%);}
+  .ambient-glow.b{bottom:-100px;right:-100px;width:320px;height:320px;background:radial-gradient(circle,rgba(120,90,60,.25),transparent 70%);}
+  @media (prefers-reduced-motion:no-preference){
+    .ambient-glow{animation:drift 18s ease-in-out infinite alternate;}
+    @keyframes drift{ from{transform:translate(0,0) scale(1);} to{transform:translate(12px,-10px) scale(1.08);} }
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:12px;
+    padding:10px 14px;
+    background:linear-gradient(180deg, rgba(10,15,12,.97), rgba(10,15,12,.90));
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .avatar-mini{
+    width:38px;height:38px;flex:none;
+    border-radius:50%;
+    background:var(--panel-2);
+    border:1.5px solid var(--moss-dim);
+    box-shadow:0 0 0 2px var(--void), var(--shadow-glow);
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--moss);
+    font-size:16px;
+  }
+  .avatar-mini img{width:100%;height:100%;object-fit:cover;}
+  .id-mini{flex:1;min-width:0;}
+  .id-mini .name{
+    font-family:var(--font-display);
+    font-size:15px;
+    line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .id-mini .sub{
+    font-size:10.5px;color:var(--parchment-dim);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .topbar-actions{display:flex;gap:6px;flex:none;align-items:center;}
+  .icon-btn{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--parchment-dim);
+    display:flex;align-items:center;justify-content:center;
+    transition:.15s;
+    position:relative;
+  }
+  .icon-btn:hover{border-color:var(--moss);color:var(--glow);box-shadow:var(--shadow-glow);}
+  .icon-btn svg{width:16px;height:16px;}
+  .dirty-dot{
+    position:absolute;top:-2px;right:-2px;
+    width:9px;height:9px;border-radius:50%;
+    background:var(--glow);
+    box-shadow:0 0 6px var(--glow);
+    display:none;
+  }
+  .dirty-dot.show{display:block;}
+  @media (prefers-reduced-motion:no-preference){
+    .dirty-dot.show{animation:pulse 1.6s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+  }
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky;top:58px;z-index:19;
+    display:flex;
+    background:rgba(10,15,12,.94);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .tab-btn{
+    flex:1;
+    padding:11px 4px 9px;
+    background:none;border:none;
+    color:var(--parchment-faint);
+    font-family:var(--font-display);
+    font-size:13.5px;
+    letter-spacing:.03em;
+    border-bottom:2px solid transparent;
+    transition:.15s;
+  }
+  .tab-btn:hover{color:var(--parchment-dim);}
+  .tab-btn.active{
+    color:var(--glow-strong);
+    border-bottom-color:var(--glow);
+    text-shadow:0 0 10px var(--glow-soft);
+  }
+
+  main{padding:16px 14px 8px;position:relative;z-index:1;}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- panels / cards ---------- */
+  .card{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:14px 14px 16px;
+    margin-bottom:14px;
+    position:relative;
+    box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 20px -12px rgba(0,0,0,.6);
+  }
+  .card-title{
+    display:flex;align-items:center;gap:8px;
+    font-size:13px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--moss);
+    margin-bottom:12px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .card-title .glyph{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--glow);
+    box-shadow:0 0 8px var(--glow);
+    flex:none;
+  }
+  .card-title h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);}
+  .hint{font-size:11px;color:var(--parchment-faint);margin:-6px 0 12px;line-height:1.5;}
+
+  /* ---------- identity header (Personagem tab) ---------- */
+  .id-card{display:flex;gap:14px;align-items:flex-start;}
+  .photo-well{
+    flex:none;width:88px;
+  }
+  .photo-frame{
+    width:88px;height:88px;
+    border-radius:50%;
+    background:var(--panel-2);
+    border:2px solid var(--moss-dim);
+    box-shadow:0 0 0 4px var(--void), var(--shadow-glow);
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--moss);
+    cursor:pointer;
+    position:relative;
+  }
+  .photo-frame img{width:100%;height:100%;object-fit:cover;}
+  .photo-frame svg{width:30px;height:30px;opacity:.6;}
+  .photo-well .photo-label{
+    text-align:center;font-size:10px;color:var(--parchment-faint);
+    margin-top:6px;letter-spacing:.05em;text-transform:uppercase;
+  }
+  .id-fields{flex:1;min-width:0;}
+
+  /* ---------- pips ---------- */
+  .tracker{margin-bottom:16px;}
+  .tracker-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:7px;
+  }
+  .tracker-head label{margin-bottom:0;}
+  .tracker-max-ctrl{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--parchment-faint);}
+  .stepper{
+    display:flex;align-items:center;gap:2px;
+  }
+  .stepper button{
+    width:18px;height:18px;
+    border-radius:3px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--parchment-dim);
+    font-size:12px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .stepper button:hover{color:var(--glow);border-color:var(--moss);}
+  .stepper .max-val{
+    min-width:16px;text-align:center;font-family:var(--font-mono);color:var(--parchment-dim);
+  }
+  .pip-track{display:flex;flex-wrap:wrap;gap:6px;}
+  .pip{
+    width:19px;height:19px;
+    border-radius:50%;
+    border:1.5px solid var(--moss-dim);
+    background:radial-gradient(circle at 35% 30%, var(--panel-3), var(--void-2));
+    display:flex;align-items:center;justify-content:center;
+    transition:.12s;
+    flex:none;
+  }
+  .pip:hover{border-color:var(--moss);}
+  .pip.filled{
+    background:radial-gradient(circle at 35% 30%, var(--glow-strong), var(--glow) 55%, #4f7a3c 100%);
+    border-color:var(--glow);
+    box-shadow:0 0 7px var(--glow-soft), 0 0 2px var(--glow);
+  }
+  .pip-track.danger .pip.filled{
+    background:radial-gradient(circle at 35% 30%, #e8a37c, var(--rust) 55%, var(--rust-dim) 100%);
+    border-color:var(--rust);
+    box-shadow:0 0 7px rgba(168,88,60,.4), 0 0 2px var(--rust);
+  }
+  .pip-track.brass .pip.filled{
+    background:radial-gradient(circle at 35% 30%, #f0d896, var(--brass) 55%, var(--brass-dim) 100%);
+    border-color:var(--brass);
+    box-shadow:0 0 7px rgba(198,160,79,.4), 0 0 2px var(--brass);
+  }
+  .pip.single{width:22px;height:22px;}
+
+  .trait-mark{
+    width:14px;height:14px;border-radius:50%;
+    border:1.5px solid var(--moss-dim);
+    background:var(--void-2);
+    flex:none;cursor:pointer;
+  }
+  .trait-mark.filled{
+    background:var(--glow);border-color:var(--glow);
+    box-shadow:0 0 5px var(--glow-soft);
+  }
+
+  /* ---------- traits grid ---------- */
+  .traits-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  }
+  .trait-box{
+    background:var(--void-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 10px 8px;
+  }
+  .trait-box-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  .trait-box-top .tname{
+    font-family:var(--font-display);font-size:13px;color:var(--parchment);letter-spacing:.02em;
+  }
+  .trait-verbs{font-size:9.5px;color:var(--parchment-faint);letter-spacing:.02em;margin-bottom:8px;line-height:1.3;}
+  .trait-val-row{display:flex;align-items:center;gap:8px;}
+  .trait-val-row input{
+    width:56px;flex:none;
+    text-align:center;font-family:var(--font-mono);font-size:15px;
+    font-weight:700;
+  }
+
+  /* ---------- evasion/armor badges ---------- */
+  .badges-row{display:flex;gap:10px;margin-bottom:16px;}
+  .badge{
+    flex:1;
+    background:var(--void-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .badge label{margin-bottom:6px;}
+  .badge-total{
+    font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--glow-strong);
+    text-shadow:0 0 12px var(--glow-soft);
+    line-height:1;
+  }
+  .badge-sub{display:flex;gap:6px;justify-content:center;margin-top:8px;}
+  .badge-sub input{width:52px;text-align:center;font-size:12px;padding:5px;}
+  .badge-sub-label{font-size:9px;color:var(--parchment-faint);display:block;margin-top:2px;text-transform:uppercase;letter-spacing:.04em;}
+
+  /* ---------- thresholds ---------- */
+  .threshold-strip{
+    display:flex;gap:8px;margin-bottom:10px;
+  }
+  .threshold-box{
+    flex:1;text-align:center;
+    background:var(--void-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:8px 4px;
+  }
+  .threshold-box .tlabel{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--parchment-faint);}
+  .threshold-box .tval{font-family:var(--font-mono);font-size:19px;color:var(--parchment);margin-top:2px;font-weight:700;}
+  .threshold-box.severe .tval{color:var(--rust);}
+  .threshold-inputs{display:flex;gap:8px;margin-top:8px;}
+  .threshold-inputs .field{flex:1;}
+
+  .dmg-helper{
+    background:var(--void-2);border:1px dashed var(--line);border-radius:6px;
+    padding:10px 12px;margin-top:12px;
+  }
+  .dmg-helper-row{display:flex;gap:8px;align-items:flex-end;}
+  .dmg-helper-row .field{margin-bottom:0;flex:1;}
+  .dmg-btn{
+    flex:none;
+    background:var(--panel-3);border:1px solid var(--moss-dim);color:var(--parchment);
+    border-radius:var(--radius);padding:8px 12px;font-size:13px;
+  }
+  .dmg-btn:hover{border-color:var(--moss);color:var(--glow);}
+  .dmg-result{margin-top:9px;font-size:13px;min-height:18px;}
+  .dmg-result .sev{color:var(--rust);font-weight:700;}
+  .dmg-result .maj{color:var(--brass);font-weight:700;}
+  .dmg-result .min{color:var(--glow);font-weight:700;}
+  .dmg-apply{
+    margin-top:8px;width:100%;
+    background:var(--moss-dim);border:1px solid var(--moss);color:var(--parchment);
+    border-radius:var(--radius);padding:8px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .dmg-apply:disabled{opacity:.35;cursor:not-allowed;}
+  .dmg-apply:not(:disabled):hover{background:var(--moss);box-shadow:var(--shadow-glow);}
+
+  /* ---------- weapon / armor cards ---------- */
+  .subhead{
+    font-family:var(--font-display);font-size:12.5px;letter-spacing:.06em;
+    color:var(--parchment-dim);text-transform:uppercase;
+    margin:14px 0 8px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .subhead:first-child{margin-top:0;}
+  .subhead .line{flex:1;height:1px;background:var(--line-soft);}
+
+  /* ---------- experiences ---------- */
+  .exp-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .exp-row input[type="text"]{flex:1;}
+  .exp-row input[type="number"]{width:56px;text-align:center;flex:none;}
+  .exp-row .exp-plus{font-family:var(--font-mono);color:var(--parchment-faint);font-size:13px;flex:none;}
+
+  /* ---------- lists (inventory) ---------- */
+  .list-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .list-row input{flex:1;}
+  .list-remove{
+    flex:none;width:28px;height:28px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--parchment-faint);
+    display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;
+  }
+  .list-remove:hover{border-color:var(--rust);color:var(--rust);}
+  .list-add{
+    width:100%;margin-top:2px;
+    background:none;border:1px dashed var(--line);color:var(--parchment-dim);
+    border-radius:var(--radius);padding:8px;font-size:12.5px;
+  }
+  .list-add:hover{border-color:var(--moss);color:var(--glow);}
+
+  .weapon-card{
+    background:var(--void-2);border:1px solid var(--line);border-radius:6px;
+    padding:10px 12px 12px;margin-bottom:10px;
+  }
+  .weapon-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .weapon-card-head .wname{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--moss);}
+  .toggle-pair{display:flex;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex:none;}
+  .toggle-pair button{
+    background:var(--panel-2);border:none;color:var(--parchment-faint);
+    font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;
+  }
+  .toggle-pair button.on{background:var(--moss-dim);color:var(--glow-strong);}
+
+  textarea{min-height:70px;resize:vertical;line-height:1.5;font-size:13.5px;}
+
+  /* ---------- footer ---------- */
+  .footer-note{
+    text-align:center;font-size:10.5px;color:var(--parchment-faint);
+    padding:18px 20px 4px;line-height:1.6;
+  }
+  .footer-note .reset-link{
+    color:var(--rust);text-decoration:underline;cursor:pointer;background:none;border:none;
+    font-size:10.5px;font-family:inherit;
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);
+    background:var(--panel-3);border:1px solid var(--moss);color:var(--parchment);
+    padding:10px 18px;border-radius:20px;font-size:13px;
+    box-shadow:var(--shadow-glow), 0 6px 20px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;
+    display:flex;align-items:center;gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast .dot{width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 6px var(--glow);}
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(5,8,6,.72);backdrop-filter:blur(2px);
+    display:none;align-items:center;justify-content:center;z-index:60;padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:var(--panel);border:1px solid var(--moss-dim);border-radius:8px;
+    padding:20px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6), var(--shadow-glow);
+  }
+  .modal h3{font-size:16px;margin-bottom:8px;}
+  .modal p{font-size:13px;color:var(--parchment-dim);line-height:1.5;margin:0 0 16px;}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;}
+  .modal-actions button{
+    padding:8px 14px;border-radius:var(--radius);font-size:13px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--parchment-dim);
+  }
+  .modal-actions button.confirm{border-color:var(--rust);color:var(--rust);}
+  .modal-actions button.confirm:hover{background:var(--rust);color:#fff;}
+  .modal-actions button.cancel:hover{border-color:var(--moss);color:var(--parchment);}
+
+  @media (min-width:520px){
+    .traits-grid{grid-template-columns:repeat(3,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient-glow a"></div>
+<div class="ambient-glow b"></div>
+
+<div id="app">
+
+  <header class="topbar">
+    <div class="avatar-mini" id="avatarMini">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-4 4-6 7-6s5.8 2 7 6"/></svg>
+    </div>
+    <div class="id-mini">
+      <div class="name" id="miniName">Personagem sem nome</div>
+      <div class="sub" id="miniSub">Nível 1 · Tier 1</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnImport" title="Importar JSON" aria-label="Importar ficha">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExport" title="Salvar JSON" aria-label="Exportar ficha">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M4 4h16"/></svg>
+        <span class="dirty-dot" id="dirtyDot"></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="personagem" role="tab">Personagem</button>
+    <button class="tab-btn" data-tab="combate" role="tab">Combate</button>
+    <button class="tab-btn" data-tab="recursos" role="tab">Recursos</button>
+  </nav>
+
+  <main>
+
+    <!-- ===================== TAB: PERSONAGEM ===================== -->
+    <section class="tab-panel active" id="tab-personagem">
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Identidade</h2></div>
+        <div class="id-card">
+          <div class="photo-well">
+            <div class="photo-frame" id="photoFrame">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-4.4 4.6-6.6 7.5-6.6s6.1 2.2 7.5 6.6"/></svg>
+            </div>
+            <div class="photo-label">Retrato</div>
+            <input type="file" id="photoInput" accept="image/*" hidden>
+          </div>
+          <div class="id-fields">
+            <div class="field"><label for="fNome">Nome</label><input id="fNome" type="text" data-bind="identidade.nome" placeholder="Nome do personagem"></div>
+            <div class="row">
+              <div class="field"><label for="fPronomes">Pronomes</label><input id="fPronomes" type="text" data-bind="identidade.pronomes" placeholder="ela/ele/elu"></div>
+              <div class="field"><label for="fNivel">Nível</label><input id="fNivel" type="number" min="1" max="10" data-bind="identidade.nivel" data-numeric="1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label for="fHeranca">Herança</label><input id="fHeranca" type="text" data-bind="identidade.heranca" placeholder="Ex: Elfo das Sombras"></div>
+        <div class="row">
+          <div class="field"><label for="fClasse">Classe &amp; Subclasse</label><input id="fClasse" type="text" data-bind="identidade.classeSubclasse" placeholder="Ex: Druida — Guardião da Terra"></div>
+          <div class="field" style="max-width:110px;"><label>Tier</label><input type="text" id="tierDisplay" disabled style="text-align:center;font-family:var(--font-mono);opacity:.8;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Evasão &amp; Armadura</h2></div>
+        <div class="badges-row">
+          <div class="badge">
+            <label>Evasão</label>
+            <div class="badge-total" id="evasaoTotal">0</div>
+            <div class="badge-sub">
+              <div><input type="number" data-bind="evasao.base" data-numeric="1" title="Base"><span class="badge-sub-label">Base</span></div>
+              <div><input type="number" data-bind="evasao.bonus" data-numeric="1" title="Bônus"><span class="badge-sub-label">Bônus</span></div>
+            </div>
+          </div>
+          <div class="badge">
+            <label>Armadura (slots)</label>
+            <div class="badge-total" id="armaduraTotalDisplay">0/0</div>
+            <div class="badge-sub" style="margin-top:10px;">
+              <button class="dmg-btn" id="syncArmorBtn" style="font-size:11px;padding:6px 8px;" title="Copiar Defesa Base da Armadura Ativa">↺ usar Defesa Base</button>
+            </div>
+          </div>
+        </div>
+        <div class="tracker" style="margin-bottom:0;">
+          <div class="tracker-head">
+            <label>Slots de armadura marcados</label>
+            <div class="tracker-max-ctrl">máx.
+              <div class="stepper">
+                <button data-stepper="armadura.max" data-dir="-1">−</button>
+                <span class="max-val" data-stepper-display="armadura.max">0</span>
+                <button data-stepper="armadura.max" data-dir="1">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="pip-track" id="armaduraPips"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Atributos</h2></div>
+        <div class="hint">Toque no ponto ao lado do valor para marcar um atributo já aprimorado por avanço de nível.</div>
+        <div class="traits-grid" id="traitsGrid"></div>
+      </div>
+
+    </section>
+
+    <!-- ===================== TAB: COMBATE ===================== -->
+    <section class="tab-panel" id="tab-combate">
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Dano &amp; Saúde</h2></div>
+        <div class="hint">Some seu nível atual aos limiares base da armadura — calculado automaticamente abaixo.</div>
+
+        <div class="threshold-strip">
+          <div class="threshold-box"><div class="tlabel">Menor</div><div class="tval">1 PV</div></div>
+          <div class="threshold-box"><div class="tlabel">Maior</div><div class="tval" id="limiarMaiorTotal">0</div></div>
+          <div class="threshold-box severe"><div class="tlabel">Severo</div><div class="tval" id="limiarSeveroTotal">0</div></div>
+        </div>
+        <div class="threshold-inputs">
+          <div class="field"><label>Limiar base — Maior</label><input type="number" data-bind="dano.limiarBaseMaior" data-numeric="1"></div>
+          <div class="field"><label>Limiar base — Severo</label><input type="number" data-bind="dano.limiarBaseSevero" data-numeric="1"></div>
+        </div>
+
+        <div class="tracker" style="margin-top:16px;">
+          <div class="tracker-head">
+            <label>Pontos de Vida</label>
+            <div class="tracker-max-ctrl">máx.
+              <div class="stepper">
+                <button data-stepper="dano.hpMax" data-dir="-1">−</button>
+                <span class="max-val" data-stepper-display="dano.hpMax">0</span>
+                <button data-stepper="dano.hpMax" data-dir="1">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="pip-track danger" id="hpPips"></div>
+        </div>
+
+        <div class="tracker" style="margin-bottom:0;">
+          <div class="tracker-head">
+            <label>Estresse</label>
+            <div class="tracker-max-ctrl">máx.
+              <div class="stepper">
+                <button data-stepper="dano.estresseMax" data-dir="-1">−</button>
+                <span class="max-val" data-stepper-display="dano.estresseMax">0</span>
+                <button data-stepper="dano.estresseMax" data-dir="1">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="pip-track" id="estressePips"></div>
+        </div>
+
+        <div class="dmg-helper">
+          <div class="subhead" style="margin-top:0;">Registrar dano recebido<span class="line"></span></div>
+          <div class="dmg-helper-row">
+            <div class="field"><label>Dano total sofrido</label><input type="number" id="dmgInput" min="0" placeholder="0"></div>
+            <button class="dmg-btn" id="dmgCalcBtn">Calcular</button>
+          </div>
+          <div class="dmg-result" id="dmgResult"></div>
+          <button class="dmg-apply" id="dmgApplyBtn" disabled>Marcar PV correspondente</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Esperança</h2></div>
+        <div class="tracker" style="margin-bottom:12px;">
+          <div class="tracker-head">
+            <label>Gaste 1 para usar uma experiência ou ajudar um aliado</label>
+            <div class="tracker-max-ctrl">máx.
+              <div class="stepper">
+                <button data-stepper="esperanca.max" data-dir="-1">−</button>
+                <span class="max-val" data-stepper-display="esperanca.max">0</span>
+                <button data-stepper="esperanca.max" data-dir="1">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="pip-track brass" id="esperancaPips"></div>
+        </div>
+        <div class="field"><label>Habilidade de Esperança</label><textarea data-bind="esperanca.habilidade" placeholder="Descreva a habilidade que consome Esperança..."></textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Armas Ativas</h2></div>
+        <div class="tracker" style="margin-bottom:14px;">
+          <div class="tracker-head">
+            <label>Proficiência</label>
+            <div class="tracker-max-ctrl">máx.
+              <div class="stepper">
+                <button data-stepper="proficiencia.max" data-dir="-1">−</button>
+                <span class="max-val" data-stepper-display="proficiencia.max">0</span>
+                <button data-stepper="proficiencia.max" data-dir="1">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="pip-track" id="proficienciaPips"></div>
+        </div>
+
+        <div class="subhead">Primária<span class="line"></span></div>
+        <div class="field"><label>Nome</label><input type="text" data-bind="armasAtivas.primaria.nome"></div>
+        <div class="row">
+          <div class="field"><label>Atributo &amp; Alcance</label><input type="text" data-bind="armasAtivas.primaria.atributoAlcance" placeholder="Ex: Agilidade, Corpo a corpo"></div>
+          <div class="field"><label>Dano &amp; Tipo</label><input type="text" data-bind="armasAtivas.primaria.danoTipo" placeholder="Ex: d8+2 físico"></div>
+        </div>
+        <div class="field"><label>Habilidade</label><textarea data-bind="armasAtivas.primaria.habilidade"></textarea></div>
+
+        <div class="subhead">Secundária<span class="line"></span></div>
+        <div class="field"><label>Nome</label><input type="text" data-bind="armasAtivas.secundaria.nome"></div>
+        <div class="row">
+          <div class="field"><label>Atributo &amp; Alcance</label><input type="text" data-bind="armasAtivas.secundaria.atributoAlcance"></div>
+          <div class="field"><label>Dano &amp; Tipo</label><input type="text" data-bind="armasAtivas.secundaria.danoTipo"></div>
+        </div>
+        <div class="field" style="margin-bottom:0;"><label>Habilidade</label><textarea data-bind="armasAtivas.secundaria.habilidade"></textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Armadura Ativa</h2></div>
+        <div class="field"><label>Nome</label><input type="text" data-bind="armaduraAtiva.nome"></div>
+        <div class="row">
+          <div class="field"><label>Limiares Base</label><input type="text" data-bind="armaduraAtiva.limiarBase" placeholder="Ex: 6/13"></div>
+          <div class="field"><label>Defesa Base</label><input type="number" data-bind="armaduraAtiva.defesaBase" data-numeric="1"></div>
+        </div>
+        <div class="field" style="margin-bottom:0;"><label>Habilidade</label><textarea data-bind="armaduraAtiva.habilidade"></textarea></div>
+      </div>
+
+    </section>
+
+    <!-- ===================== TAB: RECURSOS ===================== -->
+    <section class="tab-panel" id="tab-recursos">
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Experiência</h2></div>
+        <div id="expList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Ouro</h2></div>
+        <div class="hint">10 punhados viram 1 bolsa, 10 bolsas viram 1 baú — a conversão acontece sozinha ao clicar em "ganhar".</div>
+
+        <div class="tracker">
+          <div class="tracker-head"><label>Punhados</label>
+            <button class="dmg-btn" data-gold-gain="handfuls" style="padding:4px 10px;font-size:12px;">+ ganhar</button>
+          </div>
+          <div class="pip-track brass" id="goldHandfulsPips"></div>
+        </div>
+        <div class="tracker">
+          <div class="tracker-head"><label>Bolsas</label>
+            <button class="dmg-btn" data-gold-gain="bags" style="padding:4px 10px;font-size:12px;">+ ganhar</button>
+          </div>
+          <div class="pip-track brass" id="goldBagsPips"></div>
+        </div>
+        <div class="tracker" style="margin-bottom:0;">
+          <div class="tracker-head"><label>Baú</label>
+            <button class="dmg-btn" data-gold-gain="chest" style="padding:4px 10px;font-size:12px;">+ ganhar</button>
+          </div>
+          <div class="pip-track brass" id="goldChestPips"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Habilidade de Classe</h2></div>
+        <textarea data-bind="habilidadeClasse" style="min-height:90px;" placeholder="Descreva a habilidade de classe..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Inventário</h2></div>
+        <div id="invList"></div>
+        <button class="list-add" id="invAddBtn">+ adicionar item</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="glyph"></span><h2>Armas no Inventário</h2></div>
+        <div id="invWeaponsList"></div>
+        <button class="list-add" id="invWeaponAddBtn">+ adicionar arma</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <div class="footer-note">
+    Ficha digital de Daggerheart — arquivo local, sem servidor.<br>
+    Salve o JSON ao final de cada sessão para não perder o progresso.<br>
+    <button class="reset-link" id="resetBtn">começar uma ficha nova</button>
+  </div>
+
+</div>
+
+<input type="file" id="importInput" accept="application/json" hidden>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
+
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <h3>Começar ficha nova?</h3>
+    <p>Isso apaga todos os dados preenchidos nesta tela. Se não salvou um JSON recentemente, o progresso atual será perdido.</p>
+    <div class="modal-actions">
+      <button class="cancel" id="resetCancel">Cancelar</button>
+      <button class="confirm" id="resetConfirm">Apagar tudo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   FICHA DAGGERHEART — lógica do app
+   ============================================================ */
+(function(){
+  "use strict";
+
+  const TRAITS = [
+    {key:"agilidade", name:"Agilidade", verbs:"Correr · Saltar · Manobrar"},
+    {key:"forca", name:"Força", verbs:"Levantar · Esmagar · Agarrar"},
+    {key:"finesse", name:"Finesse", verbs:"Controlar · Esconder · Furtar"},
+    {key:"instinto", name:"Instinto", verbs:"Perceber · Pressentir · Navegar"},
+    {key:"presenca", name:"Presença", verbs:"Encantar · Performar · Enganar"},
+    {key:"conhecimento", name:"Conhecimento", verbs:"Lembrar · Analisar · Compreender"}
+  ];
+
+  function defaultState(){
+    return {
+      meta:{ schemaVersion:1 },
+      identidade:{ nome:"", pronomes:"", heranca:"", classeSubclasse:"", nivel:1, foto:null },
+      atributos:{
+        agilidade:{valor:0,marcado:false}, forca:{valor:0,marcado:false}, finesse:{valor:0,marcado:false},
+        instinto:{valor:0,marcado:false}, presenca:{valor:0,marcado:false}, conhecimento:{valor:0,marcado:false}
+      },
+      evasao:{ base:10, bonus:0 },
+      armadura:{ max:0, marcado:0 },
+      dano:{ limiarBaseMaior:0, limiarBaseSevero:0, hpMax:6, hpMarcado:0, estresseMax:6, estresseMarcado:0 },
+      esperanca:{ max:6, marcado:2, habilidade:"" },
+      proficiencia:{ max:6, valor:1 },
+      experiencias:[ {nome:"",bonus:2}, {nome:"",bonus:2} ],
+      ouro:{ handfuls:0, bags:0, chest:0 },
+      habilidadeClasse:"",
+      armasAtivas:{
+        primaria:{nome:"",atributoAlcance:"",danoTipo:"",habilidade:""},
+        secundaria:{nome:"",atributoAlcance:"",danoTipo:"",habilidade:""}
+      },
+      armaduraAtiva:{ nome:"", limiarBase:"", defesaBase:0, habilidade:"" },
+      inventario:[ {texto:""} ],
+      armasInventario:[
+        {nome:"",atributoAlcance:"",danoTipo:"",habilidade:"",maos:"1",destino:"nenhuma"},
+        {nome:"",atributoAlcance:"",danoTipo:"",habilidade:"",maos:"1",destino:"nenhuma"}
+      ]
+    };
+  }
+
+  let state = defaultState();
+  let dirty = false;
+  let pendingHeal = 0; // resultado calculado do dano, pronto pra aplicar
+
+  /* ---------- path helpers ---------- */
+  function getPath(obj, path){
+    return path.split(".").reduce((o,k)=> (o==null? o : o[k]), obj);
+  }
+  function setPath(obj, path, value){
+    const parts = path.split(".");
+    let cur = obj;
+    for(let i=0;i<parts.length-1;i++){ cur = cur[parts[i]]; }
+    cur[parts[parts.length-1]] = value;
+  }
+
+  function markDirty(){
+    dirty = true;
+    document.getElementById("dirtyDot").classList.add("show");
+  }
+  function clearDirty(){
+    dirty = false;
+    document.getElementById("dirtyDot").classList.remove("show");
+  }
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function showToast(msg){
+    const t = document.getElementById("toast");
+    document.getElementById("toastMsg").textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> t.classList.remove("show"), 2600);
+  }
+
+  /* ============================================================
+     RENDER: campos simples via data-bind
+     ============================================================ */
+  function renderSimpleFields(){
+    document.querySelectorAll("[data-bind]").forEach(el=>{
+      const path = el.getAttribute("data-bind");
+      const val = getPath(state, path);
+      if(document.activeElement === el) return; // não sobrescreve enquanto o usuário digita
+      el.value = (val===null || val===undefined) ? "" : val;
+    });
+  }
+
+  function wireSimpleFields(){
+    document.querySelectorAll("[data-bind]").forEach(el=>{
+      el.addEventListener("input", ()=>{
+        const path = el.getAttribute("data-bind");
+        let val = el.value;
+        if(el.hasAttribute("data-numeric")){
+          val = val === "" ? 0 : Number(val);
+          if(Number.isNaN(val)) val = 0;
+        }
+        setPath(state, path, val);
+        markDirty();
+        renderComputed();
+        if(path === "identidade.nome" || path === "identidade.nivel") renderTopbar();
+      });
+    });
+  }
+
+  /* ============================================================
+     TABS
+     ============================================================ */
+  function wireTabs(){
+    document.querySelectorAll(".tab-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+        window.scrollTo({top:0,behavior:"instant" in window ? "instant":"auto"});
+      });
+    });
+  }
+
+  /* ============================================================
+     PIP TRACKS genéricos
+     ============================================================ */
+  function renderPipTrack(container, max, marked, opts){
+    opts = opts || {};
+    container.innerHTML = "";
+    for(let i=0;i<max;i++){
+      const p = document.createElement("button");
+      p.type = "button";
+      p.className = "pip" + (opts.single ? " single":"") + (i < marked ? " filled":"");
+      p.setAttribute("aria-label", (i+1)+"/"+max);
+      p.addEventListener("click", ()=>{
+        let newMarked;
+        if(marked === i+1){ newMarked = i; } else { newMarked = i+1; }
+        opts.onChange(newMarked);
+      });
+      container.appendChild(p);
+    }
+  }
+
+  function wireStepper(rootEl){
+    rootEl.querySelectorAll("[data-stepper]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const path = btn.getAttribute("data-stepper");
+        const dir = Number(btn.getAttribute("data-dir"));
+        let cur = getPath(state, path) || 0;
+        cur = Math.max(0, cur + dir);
+        setPath(state, path, cur);
+        markDirty();
+        renderComputed();
+      });
+    });
+  }
+
+  /* ============================================================
+     TRAITS
+     ============================================================ */
+  function buildTraitsGrid(){
+    const grid = document.getElementById("traitsGrid");
+    grid.innerHTML = "";
+    TRAITS.forEach(t=>{
+      const box = document.createElement("div");
+      box.className = "trait-box";
+      box.innerHTML =
+        '<div class="trait-box-top"><span class="tname">'+t.name+'</span><span class="trait-mark" data-trait-mark="'+t.key+'"></span></div>'+
+        '<div class="trait-verbs">'+t.verbs+'</div>'+
+        '<div class="trait-val-row"><input type="number" data-trait-val="'+t.key+'"></div>';
+      grid.appendChild(box);
+    });
+
+    grid.querySelectorAll("[data-trait-val]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const key = inp.getAttribute("data-trait-val");
+        let v = inp.value === "" ? 0 : Number(inp.value);
+        if(Number.isNaN(v)) v = 0;
+        state.atributos[key].valor = v;
+        markDirty();
+      });
+    });
+    grid.querySelectorAll("[data-trait-mark]").forEach(mark=>{
+      mark.addEventListener("click", ()=>{
+        const key = mark.getAttribute("data-trait-mark");
+        state.atributos[key].marcado = !state.atributos[key].marcado;
+        mark.classList.toggle("filled", state.atributos[key].marcado);
+        markDirty();
+      });
+    });
+  }
+
+  function renderTraits(){
+    TRAITS.forEach(t=>{
+      const inp = document.querySelector('[data-trait-val="'+t.key+'"]');
+      if(document.activeElement !== inp) inp.value = state.atributos[t.key].valor;
+      const mark = document.querySelector('[data-trait-mark="'+t.key+'"]');
+      mark.classList.toggle("filled", !!state.atributos[t.key].marcado);
+    });
+  }
+
+  /* ============================================================
+     EXPERIÊNCIAS (lista dinâmica, fixa em uso mas com botão de add)
+     ============================================================ */
+  function renderExperiencias(){
+    const wrap = document.getElementById("expList");
+    wrap.innerHTML = "";
+    state.experiencias.forEach((exp, idx)=>{
+      const row = document.createElement("div");
+      row.className = "exp-row";
+      row.innerHTML =
+        '<input type="text" placeholder="Nome da experiência" value="'+escapeAttr(exp.nome)+'" data-exp-idx="'+idx+'" data-exp-field="nome">'+
+        '<span class="exp-plus">+</span>'+
+        '<input type="number" value="'+exp.bonus+'" data-exp-idx="'+idx+'" data-exp-field="bonus">'+
+        (state.experiencias.length>1 ? '<button class="list-remove" data-exp-remove="'+idx+'">×</button>' : '');
+      wrap.appendChild(row);
+    });
+    if(!wrap.querySelector(".list-add-exp")){
+      const addBtn = document.createElement("button");
+      addBtn.className = "list-add list-add-exp";
+      addBtn.textContent = "+ adicionar experiência";
+      addBtn.addEventListener("click", ()=>{
+        state.experiencias.push({nome:"",bonus:2});
+        markDirty(); renderExperiencias();
+      });
+      wrap.parentElement.insertBefore(addBtn, null);
+    }
+    wrap.querySelectorAll("[data-exp-field]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const idx = Number(inp.getAttribute("data-exp-idx"));
+        const field = inp.getAttribute("data-exp-field");
+        state.experiencias[idx][field] = field==="bonus" ? (Number(inp.value)||0) : inp.value;
+        markDirty();
+      });
+    });
+    wrap.querySelectorAll("[data-exp-remove]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const idx = Number(btn.getAttribute("data-exp-remove"));
+        state.experiencias.splice(idx,1);
+        markDirty(); renderExperiencias();
+      });
+    });
+  }
+
+  /* ============================================================
+     INVENTÁRIO (itens simples)
+     ============================================================ */
+  function renderInventario(){
+    const wrap = document.getElementById("invList");
+    wrap.innerHTML = "";
+    state.inventario.forEach((item, idx)=>{
+      const row = document.createElement("div");
+      row.className = "list-row";
+      row.innerHTML =
+        '<input type="text" placeholder="Item, quantidade, notas..." value="'+escapeAttr(item.texto)+'" data-inv-idx="'+idx+'">'+
+        '<button class="list-remove" data-inv-remove="'+idx+'">×</button>';
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("[data-inv-idx]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const idx = Number(inp.getAttribute("data-inv-idx"));
+        state.inventario[idx].texto = inp.value;
+        markDirty();
+      });
+    });
+    wrap.querySelectorAll("[data-inv-remove]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const idx = Number(btn.getAttribute("data-inv-remove"));
+        state.inventario.splice(idx,1);
+        markDirty(); renderInventario();
+      });
+    });
+  }
+
+  /* ============================================================
+     ARMAS NO INVENTÁRIO
+     ============================================================ */
+  function renderInvWeapons(){
+    const wrap = document.getElementById("invWeaponsList");
+    wrap.innerHTML = "";
+    state.armasInventario.forEach((w, idx)=>{
+      const card = document.createElement("div");
+      card.className = "weapon-card";
+      card.innerHTML =
+        '<div class="weapon-card-head">'+
+          '<span class="wname">Arma '+(idx+1)+'</span>'+
+          '<div style="display:flex;gap:6px;align-items:center;">'+
+            '<div class="toggle-pair" data-iw-idx="'+idx+'" data-iw-group="maos">'+
+              '<button data-iw-val="1" class="'+(w.maos==="1"?"on":"")+'">1 mão</button>'+
+              '<button data-iw-val="2" class="'+(w.maos==="2"?"on":"")+'">2 mãos</button>'+
+            '</div>'+
+            '<button class="list-remove" data-iw-remove="'+idx+'">×</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="field"><label>Nome</label><input type="text" data-iw-idx="'+idx+'" data-iw-field="nome" value="'+escapeAttr(w.nome)+'"></div>'+
+        '<div class="row">'+
+          '<div class="field"><label>Atributo &amp; Alcance</label><input type="text" data-iw-idx="'+idx+'" data-iw-field="atributoAlcance" value="'+escapeAttr(w.atributoAlcance)+'"></div>'+
+          '<div class="field"><label>Dano &amp; Tipo</label><input type="text" data-iw-idx="'+idx+'" data-iw-field="danoTipo" value="'+escapeAttr(w.danoTipo)+'"></div>'+
+        '</div>'+
+        '<div class="field" style="margin-bottom:8px;"><label>Habilidade</label><textarea data-iw-idx="'+idx+'" data-iw-field="habilidade" style="min-height:50px;">'+escapeHtml(w.habilidade)+'</textarea></div>'+
+        '<div class="toggle-pair" data-iw-idx="'+idx+'" data-iw-group="destino">'+
+          '<button data-iw-val="nenhuma" class="'+(w.destino==="nenhuma"?"on":"")+'">guardada</button>'+
+          '<button data-iw-val="primaria" class="'+(w.destino==="primaria"?"on":"")+'">é primária</button>'+
+          '<button data-iw-val="secundaria" class="'+(w.destino==="secundaria"?"on":"")+'">é secundária</button>'+
+        '</div>';
+      wrap.appendChild(card);
+    });
+
+    wrap.querySelectorAll("[data-iw-field]").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const idx = Number(inp.getAttribute("data-iw-idx"));
+        const field = inp.getAttribute("data-iw-field");
+        state.armasInventario[idx][field] = inp.value;
+        markDirty();
+      });
+    });
+    wrap.querySelectorAll("[data-iw-remove]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const idx = Number(btn.getAttribute("data-iw-remove"));
+        state.armasInventario.splice(idx,1);
+        markDirty(); renderInvWeapons();
+      });
+    });
+    wrap.querySelectorAll("[data-iw-group] button").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const parent = btn.parentElement;
+        const idx = Number(parent.getAttribute("data-iw-idx"));
+        const group = parent.getAttribute("data-iw-group");
+        const val = btn.getAttribute("data-iw-val");
+        state.armasInventario[idx][group] = val;
+        markDirty(); renderInvWeapons();
+      });
+    });
+  }
+
+  /* ============================================================
+     COMPUTED: tudo que depende de outros campos
+     ============================================================ */
+  function renderComputed(){
+    // tier
+    const nivel = Number(state.identidade.nivel) || 1;
+    let tier = 1;
+    if(nivel>=8) tier=4; else if(nivel>=5) tier=3; else if(nivel>=2) tier=2;
+    document.getElementById("tierDisplay").value = "Tier "+tier;
+
+    // evasao
+    const evTotal = (Number(state.evasao.base)||0) + (Number(state.evasao.bonus)||0);
+    document.getElementById("evasaoTotal").textContent = evTotal;
+
+    // armadura slots
+    renderPipTrack(document.getElementById("armaduraPips"), Math.max(state.armadura.max,0), Math.min(state.armadura.marcado,state.armadura.max), {
+      onChange:(n)=>{ state.armadura.marcado = n; markDirty(); renderComputed(); }
+    });
+    document.getElementById("armaduraTotalDisplay").textContent = state.armadura.marcado+"/"+state.armadura.max;
+    document.querySelector('[data-stepper-display="armadura.max"]').textContent = state.armadura.max;
+
+    // thresholds
+    const limMaior = (Number(state.dano.limiarBaseMaior)||0) + nivel;
+    const limSevero = (Number(state.dano.limiarBaseSevero)||0) + nivel;
+    document.getElementById("limiarMaiorTotal").textContent = limMaior;
+    document.getElementById("limiarSeveroTotal").textContent = limSevero;
+
+    // HP / Stress
+    renderPipTrack(document.getElementById("hpPips"), state.dano.hpMax, Math.min(state.dano.hpMarcado,state.dano.hpMax), {
+      onChange:(n)=>{ state.dano.hpMarcado = n; markDirty(); renderComputed(); }
+    });
+    document.querySelector('[data-stepper-display="dano.hpMax"]').textContent = state.dano.hpMax;
+
+    renderPipTrack(document.getElementById("estressePips"), state.dano.estresseMax, Math.min(state.dano.estresseMarcado,state.dano.estresseMax), {
+      onChange:(n)=>{ state.dano.estresseMarcado = n; markDirty(); renderComputed(); }
+    });
+    document.querySelector('[data-stepper-display="dano.estresseMax"]').textContent = state.dano.estresseMax;
+
+    // esperança
+    renderPipTrack(document.getElementById("esperancaPips"), state.esperanca.max, Math.min(state.esperanca.marcado,state.esperanca.max), {
+      onChange:(n)=>{ state.esperanca.marcado = n; markDirty(); renderComputed(); }
+    });
+    document.querySelector('[data-stepper-display="esperanca.max"]').textContent = state.esperanca.max;
+
+    // proficiencia
+    renderPipTrack(document.getElementById("proficienciaPips"), state.proficiencia.max, Math.min(state.proficiencia.valor,state.proficiencia.max), {
+      onChange:(n)=>{ state.proficiencia.valor = n; markDirty(); renderComputed(); }
+    });
+    document.querySelector('[data-stepper-display="proficiencia.max"]').textContent = state.proficiencia.max;
+
+    // ouro
+    renderPipTrack(document.getElementById("goldHandfulsPips"), 9, state.ouro.handfuls, {
+      onChange:(n)=>{ state.ouro.handfuls = n; markDirty(); renderComputed(); }
+    });
+    renderPipTrack(document.getElementById("goldBagsPips"), 9, state.ouro.bags, {
+      onChange:(n)=>{ state.ouro.bags = n; markDirty(); renderComputed(); }
+    });
+    renderPipTrack(document.getElementById("goldChestPips"), 1, state.ouro.chest, {single:true,
+      onChange:(n)=>{ state.ouro.chest = n; markDirty(); renderComputed(); }
+    });
+  }
+
+  /* ============================================================
+     GOLD auto-carry ("+ ganhar")
+     ============================================================ */
+  function wireGoldGain(){
+    document.querySelectorAll("[data-gold-gain]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const tier = btn.getAttribute("data-gold-gain");
+        if(tier === "handfuls"){
+          if(state.ouro.handfuls >= 9){
+            state.ouro.handfuls = 0;
+            if(state.ouro.bags >= 9){
+              state.ouro.bags = 0;
+              state.ouro.chest = Math.min(1, state.ouro.chest+1);
+              showToast("Punhados e bolsas viraram 1 baú!");
+            } else {
+              state.ouro.bags += 1;
+              showToast("10 punhados viraram 1 bolsa!");
+            }
+          } else {
+            state.ouro.handfuls += 1;
+          }
+        } else if(tier === "bags"){
+          if(state.ouro.bags >= 9){
+            state.ouro.bags = 0;
+            state.ouro.chest = Math.min(1, state.ouro.chest+1);
+            showToast("10 bolsas viraram 1 baú!");
+          } else {
+            state.ouro.bags += 1;
+          }
+        } else if(tier === "chest"){
+          state.ouro.chest = Math.min(1, state.ouro.chest+1);
+        }
+        markDirty();
+        renderComputed();
+      });
+    });
+  }
+
+  /* ============================================================
+     DANO — calculadora
+     ============================================================ */
+  function wireDamageHelper(){
+    document.getElementById("dmgCalcBtn").addEventListener("click", ()=>{
+      const dano = Number(document.getElementById("dmgInput").value) || 0;
+      const nivel = Number(state.identidade.nivel) || 1;
+      const limMaior = (Number(state.dano.limiarBaseMaior)||0) + nivel;
+      const limSevero = (Number(state.dano.limiarBaseSevero)||0) + nivel;
+      const resultEl = document.getElementById("dmgResult");
+      const applyBtn = document.getElementById("dmgApplyBtn");
+
+      if(dano <= 0){
+        resultEl.innerHTML = "Nenhum dano registrado.";
+        applyBtn.disabled = true;
+        pendingHeal = 0;
+        return;
+      }
+      let marcar, label, cls;
+      if(dano >= limSevero){ marcar=3; label="Dano Severo"; cls="sev"; }
+      else if(dano >= limMaior){ marcar=2; label="Dano Maior"; cls="maj"; }
+      else { marcar=1; label="Dano Menor"; cls="min"; }
+
+      resultEl.innerHTML = '<span class="'+cls+'">'+label+'</span> — marque '+marcar+' PV.';
+      pendingHeal = marcar;
+      applyBtn.disabled = false;
+      applyBtn.textContent = "Marcar "+marcar+" PV";
+    });
+
+    document.getElementById("dmgApplyBtn").addEventListener("click", ()=>{
+      if(pendingHeal<=0) return;
+      state.dano.hpMarcado = Math.min(state.dano.hpMax, state.dano.hpMarcado + pendingHeal);
+      markDirty();
+      renderComputed();
+      document.getElementById("dmgInput").value = "";
+      document.getElementById("dmgResult").innerHTML = "";
+      document.getElementById("dmgApplyBtn").disabled = true;
+      pendingHeal = 0;
+      if(state.dano.hpMarcado >= state.dano.hpMax){
+        showToast("Todos os PV marcados — faça um Movimento de Morte.");
+      }
+    });
+  }
+
+  /* ============================================================
+     SYNC armadura <- defesa base
+     ============================================================ */
+  function wireArmorSync(){
+    document.getElementById("syncArmorBtn").addEventListener("click", ()=>{
+      const val = Number(state.armaduraAtiva.defesaBase)||0;
+      state.armadura.max = val;
+      state.armadura.marcado = Math.min(state.armadura.marcado, val);
+      markDirty();
+      renderComputed();
+      showToast("Slots de armadura sincronizados: "+val);
+    });
+  }
+
+  /* ============================================================
+     TOPBAR
+     ============================================================ */
+  function renderTopbar(){
+    document.getElementById("miniName").textContent = state.identidade.nome || "Personagem sem nome";
+    const nivel = Number(state.identidade.nivel)||1;
+    let tier=1; if(nivel>=8) tier=4; else if(nivel>=5) tier=3; else if(nivel>=2) tier=2;
+    document.getElementById("miniSub").textContent = "Nível "+nivel+" · Tier "+tier;
+  }
+
+  /* ============================================================
+     FOTO
+     ============================================================ */
+  function wirePhoto(){
+    const frame = document.getElementById("photoFrame");
+    const input = document.getElementById("photoInput");
+    frame.addEventListener("click", ()=> input.click());
+    input.addEventListener("change", (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev)=>{
+        const img = new Image();
+        img.onload = ()=>{
+          const size = 360;
+          const canvas = document.createElement("canvas");
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide)/2, sy = (img.height - minSide)/2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          state.identidade.foto = dataUrl;
+          markDirty();
+          renderPhoto();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function renderPhoto(){
+    const frame = document.getElementById("photoFrame");
+    const mini = document.getElementById("avatarMini");
+    if(state.identidade.foto){
+      frame.innerHTML = '<img src="'+state.identidade.foto+'" alt="Retrato">';
+      mini.innerHTML = '<img src="'+state.identidade.foto+'" alt="">';
+    } else {
+      frame.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-4.4 4.6-6.6 7.5-6.6s6.1 2.2 7.5 6.6"/></svg>';
+      mini.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-4 4-6 7-6s5.8 2 7 6"/></svg>';
+    }
+  }
+
+  /* ============================================================
+     EXPORT / IMPORT
+     ============================================================ */
+  function slugify(str){
+    return (str||"personagem")
+      .toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g,"-")
+      .replace(/(^-|-$)/g,"") || "personagem";
+  }
+  function todayStr(){
+    const d = new Date();
+    const pad = n => String(n).padStart(2,"0");
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function exportJson(){
+    state.meta.savedAt = new Date().toISOString();
+    const filename = slugify(state.identidade.nome)+"_"+todayStr()+".json";
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    clearDirty();
+    showToast("Salvo como "+filename);
+  }
+
+  function mergeState(loaded){
+    // merge raso garante que campos novos do app não quebrem jsons antigos
+    const base = defaultState();
+    function deepMerge(a,b){
+      if(Array.isArray(a)) return Array.isArray(b) ? b : a;
+      if(typeof a === "object" && a!==null){
+        const out = {};
+        for(const k in a){ out[k] = deepMerge(a[k], b ? b[k] : undefined); }
+        return out;
+      }
+      return (b===undefined) ? a : b;
+    }
+    return deepMerge(base, loaded);
+  }
+
+  function importJson(file){
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      try{
+        const loaded = JSON.parse(e.target.result);
+        state = mergeState(loaded);
+        clearDirty();
+        renderAll();
+        showToast("Ficha importada: "+(state.identidade.nome || "sem nome"));
+      }catch(err){
+        showToast("Não consegui ler esse arquivo JSON.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ============================================================
+     RESET
+     ============================================================ */
+  function wireReset(){
+    const modal = document.getElementById("resetModal");
+    document.getElementById("resetBtn").addEventListener("click", ()=> modal.classList.add("show"));
+    document.getElementById("resetCancel").addEventListener("click", ()=> modal.classList.remove("show"));
+    document.getElementById("resetConfirm").addEventListener("click", ()=>{
+      state = defaultState();
+      clearDirty();
+      renderAll();
+      modal.classList.remove("show");
+      showToast("Ficha reiniciada.");
+    });
+  }
+
+  /* ============================================================
+     UTIL
+     ============================================================ */
+  function escapeAttr(s){
+    return (s||"").toString().replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  }
+  function escapeHtml(s){
+    return (s||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  /* ============================================================
+     BEFORE UNLOAD WARNING
+     ============================================================ */
+  window.addEventListener("beforeunload", (e)=>{
+    if(dirty){ e.preventDefault(); e.returnValue=""; }
+  });
+
+  /* ============================================================
+     RENDER ALL / INIT
+     ============================================================ */
+  function renderAll(){
+    renderSimpleFields();
+    renderTraits();
+    renderExperiencias();
+    renderInventario();
+    renderInvWeapons();
+    renderComputed();
+    renderPhoto();
+    renderTopbar();
+  }
+
+  function init(){
+    buildTraitsGrid();
+    wireSimpleFields();
+    wireTabs();
+    wirePhoto();
+    wireGoldGain();
+    wireDamageHelper();
+    wireArmorSync();
+    wireReset();
+
+    document.querySelectorAll(".card, main").forEach(root=> wireStepper(root));
+
+    document.getElementById("btnExport").addEventListener("click", exportJson);
+    document.getElementById("btnImport").addEventListener("click", ()=> document.getElementById("importInput").click());
+    document.getElementById("importInput").addEventListener("change", (e)=>{
+      const file = e.target.files[0];
+      if(file) importJson(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("invAddBtn").addEventListener("click", ()=>{
+      state.inventario.push({texto:""});
+      markDirty(); renderInventario();
+    });
+    document.getElementById("invWeaponAddBtn").addEventListener("click", ()=>{
+      state.armasInventario.push({nome:"",atributoAlcance:"",danoTipo:"",habilidade:"",maos:"1",destino:"nenhuma"});
+      markDirty(); renderInvWeapons();
+    });
+
+    renderAll();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+
+</body>
+</html>
